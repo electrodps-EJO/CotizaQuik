@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CotizaQuik by dpS</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <img src="CotizaQuikLogo.png" alt="CotizaQuik Logo" class="logo">
+    <h1 class="titulo">CotizaQuik</h1>
+  </header>
+  <!-- Sección que muestra email de Usuario registrado -->
+  <div class="logout-container">
+    <h3 id="user-email"></h3>
+    <button id="logout-btn">Cerrar sesión</button>      
+  </div>
+  <br>
+  <!-- Formulario para ingreso de nuevo item -->
+  <form id="addForm">
+    <input type="text" id="item" placeholder="Nuevo Item" required>
+    <input type="text" id="coment" placeholder="Comentario">
+    <input type="number" id="price" step="0.01" placeholder="Precio">
+    <button type="submit">Agregar</button>    
+  </form>
+
+  <h2>Lista General de Componentes, Productos y Servicios</h2>
+
+  <!-- Filtro para Búsqueda -->
+  <div id="busquedaContainer">
+    <input type="text" id="searchInput" placeholder="Buscar por ítem o comentario...">
+    <button id="btnLimpiarFiltro" type="button">Limpiar filtro</button>
+  </div>   
+
+  <!-- Tabla principal -->
+  <table>
+    <thead>
+      <tr>
+        <th>Sel</th>
+        <th>ID</th>
+        <th>Item</th>
+        <th>Comentario</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="dataTable"></tbody>
+  </table>
+  <br>
+  <!-- Sección Cotización -->
+  <div id="dolaryboton">
+    <input type="text" id="valorDolar" placeholder="Dólar hoy?">
+    <button id="btnCotizar">Cotizar Seleccionados</button>
+  </div>
+  <br>
+  <!-- Sección Perfil de Usuario/Empresa -->
+  <div id="config-perfil">
+      <label for="tituloText">Título principal:</label>
+      <input type="text" id="tituloText" placeholder="Tu nombre o Empresa">
+
+      <label for="footerText">Footer:</label>
+      <input type="text" id="footerText" placeholder="Pié de página">
+
+      <button id="saveProfileBtn">Guardar</button>
+  </div>
+  <br>
+  <!-- Sección datos del pdf y Exportación -->
+  <div id="seccionPDF">
+    <h3>Datos de Cotización</h3>
+    <label for="numCotizacion">N° de Cotización:</label>
+    <input type="text" id="numCotizacion" placeholder="Ej: 001-2025">
+    <label for="tituloCotizacion">Título:</label>
+    <input type="text" id="tituloCotizacion" placeholder="Ej: Presupuesto de servicios">
+    <button id="btnExportarPDF">Exportar a PDF</button>
+  </div>
+  <br>
+  <!-- Resultado de cotización (acá se presenta la tabla con los seleccionados) -->
+  <div id="resultadoCotizacion"></div>
+  
+  <div class="notas-container">
+    <label for="notas">Notas o aclaraciones del presupuesto:</label><br>
+    <textarea id="notas" rows="4" placeholder="Observaciones, condiciones, plazos, etc."></textarea>
+  </div>
+
+  <!-- Script principal -->
+  <script type="module" src="app.js"></script>
+  
+  <script type="module">
+    import { supabase } from "./supabaseClient.js";
+
+      // Verificar sesión actual al cargar
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session) {
+        window.location.href = "./index.html";
+      } else {
+        document.getElementById("user-email").textContent =
+          "Usuario: " + session.user.email;
+      }
+
+      // Cerrar sesión
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        await supabase.auth.signOut();
+        window.location.href = "index.html";
+      });
+
+      // 🔍 Escuchar cambios en el estado de autenticación
+      supabase.auth.onAuthStateChange((event, session) => {
+        console.log("Auth event:", event);
+        if (event === "SIGNED_OUT" || !session) {
+          alert("Sesión finalizada o expirada. Volviendo al inicio...");
+          window.location.href = "./index.html";
+        }
+      });
+  </script> 
+
+  <footer>
+    <div class="foot">
+      <p>&copy; Eduardo Ortiz - electro.dpS 2025</p>
+    </div>
+  </footer>
+</body>
+</html>

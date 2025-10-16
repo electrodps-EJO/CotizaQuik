@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - CotizaQuik</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <img src="CotizaQuikLogo.png" alt="CotizaQuik Logo" class="logo">
+    <h1 class="titulo">CotizaQuik</h1>
+  </header>
+
+  <div id="auth-forms">
+    <h3>Iniciar sesión</h3>
+    <input type="email" id="login-email" placeholder="Email"><br>
+    <input type="password" id="login-password" placeholder="Contraseña"><br>
+    <button id="login-btn">Ingresar</button>
+  </div>
+    <br>
+  <div id="auth-forms">
+    <h3>Registrarse</h3>
+    <input type="email" id="signup-email" placeholder="Email"><br>
+    <input type="password" id="signup-password" placeholder="Contraseña"><br>
+    <button id="signup-btn">Crear cuenta</button>
+  </div>
+
+  <script type="module">
+    import { supabase } from "./supabaseClient.js";
+
+    // 🔹 Verifica si el usuario ya está logueado
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (session) {
+      // Si ya hay sesión, redirige directamente a cotizaquik.html
+      window.location.href = "cotizaquik-app.html";
+    }
+
+    // 🔹 Registro
+    document.getElementById("signup-btn").addEventListener("click", async () => {
+      const email = document.getElementById("signup-email").value;
+      const password = document.getElementById("signup-password").value;
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) alert("Error al registrarse: " + error.message);
+      else alert("Cuenta creada. Revisá tu email para confirmar tu cuenta...");
+    });
+
+    // 🔹 Login
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      const email = document.getElementById("login-email").value;
+      const password = document.getElementById("login-password").value;
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) alert("Error al ingresar: " + error.message);
+      else {
+        //alert("Inicio de sesión correcto!");
+        window.location.href = "cotizaquik-app.html";
+      }
+    });
+  </script>
+  <footer>
+    <div class="foot">
+      <p>&copy; Eduardo Ortiz - electro.dpS 2025</p>
+    </div>
+  </footer>
+</body>
+</html>
